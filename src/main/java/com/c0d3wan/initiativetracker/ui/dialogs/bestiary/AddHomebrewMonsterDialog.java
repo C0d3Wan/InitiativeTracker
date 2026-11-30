@@ -17,8 +17,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.c0d3wan.initiativetracker.ui.util.UIUtils.*;
-
 /**
  * Modal {@link JDialog} interface allowing users to create, configure,
  * and save custom homebrew monster records into the bestiary database,
@@ -72,7 +70,7 @@ public class AddHomebrewMonsterDialog extends JDialog {
     private boolean confirmed = false;
 
     /**
-     * Constructs a new AddHomebrewMonsterDialog.
+     * Constructs a new {@code AddHomebrewMonsterDialog}.
      *
      * @param parent the parent frame window
      */
@@ -129,7 +127,7 @@ public class AddHomebrewMonsterDialog extends JDialog {
     }
 
     /**
-     * Converts a D&D 5e Challenge Rating string (e.g. "1/8", "0.25", "5", "24")
+     * Converts a D&D 5e Challenge Rating string (e.g. {@code "1/8"}, {@code "0.25"}, {@code "5"}, {@code "24"})
      * into its official Monster Manual Experience Points (XP) value.
      *
      * @param crText the Challenge Rating string
@@ -191,6 +189,9 @@ public class AddHomebrewMonsterDialog extends JDialog {
         };
     }
 
+    /**
+     * Configures placeholder text and hover tooltips across all form text fields and text areas.
+     */
     private void setupPlaceholdersAndTooltips() {
         UIUtils.setPlaceholderTooltip(nameField, "e.g. Dire Goblin (Required)", "Required: The unique name of the monster.");
         UIUtils.setPlaceholderTooltip(groupField, "e.g. Goblinoids (blank = Homebrew)", "Main category folder in the Bestiary tree.");
@@ -219,6 +220,13 @@ public class AddHomebrewMonsterDialog extends JDialog {
         UIUtils.setPlaceholderTooltip(PLACEHOLDER_KEY, lairArea, "Format: Name: Description (1 per line)\nExample:\nTremor: Ground shakes within a 60-ft. radius...", featureTooltip);
     }
 
+    /**
+     * Returns the user-entered text of a {@link JTextArea}, returning an empty string
+     * if placeholder text is currently active.
+     *
+     * @param area the text area to read from
+     * @return the trimmed input text, or {@code ""} if placeholder text is active
+     */
     private String getCleanAreaText(JTextArea area) {
         if (Boolean.TRUE.equals(area.getClientProperty(PLACEHOLDER_KEY))) {
             return "";
@@ -226,6 +234,10 @@ public class AddHomebrewMonsterDialog extends JDialog {
         return area.getText().trim();
     }
 
+    /**
+     * Initialises and lays out all Swing form inputs, ability score spinners,
+     * trait/action text areas, and the save button using {@link MigLayout}.
+     */
     private void setupMenu() {
         pane.setLayout(new MigLayout("insets 4, fill", "[grow]", "[grow]"));
         setMinimumSize(new Dimension(920, 960));
@@ -374,7 +386,11 @@ public class AddHomebrewMonsterDialog extends JDialog {
     }
 
     /**
-     * Checks the database for an existing monster with the given name and determines if it is Official or Homebrew.
+     * Checks the database for an existing monster with the given name and determines
+     * whether it is an Official ({@code 1}) or Homebrew ({@code 0}) entry.
+     *
+     * @param name the monster name to check
+     * @return {@code 1} if official, {@code 0} if homebrew, or {@code null} if not found
      */
     private Integer checkExistingMonsterType(String name) {
         File dbFile = new File(FileManager.getDirectory(), "bestiary.db");
@@ -395,7 +411,8 @@ public class AddHomebrewMonsterDialog extends JDialog {
     }
 
     /**
-     * Validates input fields, checks for name conflicts, and saves the homebrew record.
+     * Validates input fields, prompts for confirmation on name conflicts,
+     * builds a {@link BestiaryDTO.Monster} instance, and saves it via {@link BestiaryDatabase}.
      */
     private void saveMonster() {
         String name = nameField.getText().trim();
@@ -554,6 +571,13 @@ public class AddHomebrewMonsterDialog extends JDialog {
         dispose();
     }
 
+    /**
+     * Parses newline-delimited {@code Name: Description} entries into a list of
+     * {@link BestiaryDTO.Monster.Feature} objects.
+     *
+     * @param text raw multi-line ability text
+     * @return a list of parsed {@link BestiaryDTO.Monster.Feature} items
+     */
     private List<BestiaryDTO.Monster.Feature> parseFeatures(String text) {
         List<BestiaryDTO.Monster.Feature> features = new ArrayList<>();
         if (text == null || text.isBlank()) return features;
@@ -574,6 +598,11 @@ public class AddHomebrewMonsterDialog extends JDialog {
         return features;
     }
 
+    /**
+     * Indicates whether the user successfully saved a homebrew monster before closing the dialogue.
+     *
+     * @return {@code true} if the monster was saved; {@code false} if cancelled or closed
+     */
     public boolean isConfirmed() {
         return confirmed;
     }

@@ -11,13 +11,27 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.sql.*;
 
+/**
+ * Standalone utility that exports all monster records and relational attributes from the local
+ * SQLite {@code bestiary.db} into a formatted JSON file at {@code src/main/resources/bestiary_export.json}.
+ */
 public class DatabaseToJsonExporter {
 
+    /**
+     * Builds the SQLite JDBC URL targeting {@code bestiary.db} in the application data directory.
+     *
+     * @return the SQLite JDBC connection URL
+     */
     private static String getDatabaseUrl() {
         File dbFile = new File(FileManager.getDirectory(), "bestiary.db");
         return "jdbc:sqlite:" + dbFile.getAbsolutePath();
     }
 
+    /**
+     * Entry point for running the database-to-JSON export process.
+     *
+     * @param args command-line arguments (unused)
+     */
     public static void main(String[] args) {
         System.out.println("Connecting to config database and exporting to resources JSON...");
 
@@ -92,6 +106,14 @@ public class DatabaseToJsonExporter {
         }
     }
 
+    /**
+     * Fetches the six primary ability scores for a monster as a {@link JsonObject}.
+     *
+     * @param conn      the active SQLite connection
+     * @param monsterId the primary key ID of the monster
+     * @return a {@link JsonObject} mapping ability names to integer scores
+     * @throws SQLException if a database error occurs
+     */
     private static JsonObject fetchStats(Connection conn, long monsterId) throws SQLException {
         JsonObject stats = new JsonObject();
         String query = "SELECT strength, dexterity, constitution, intelligence, wisdom, charisma FROM MonsterStats WHERE monster_id = ?";
@@ -111,6 +133,13 @@ public class DatabaseToJsonExporter {
         return stats;
     }
 
+    /**
+     * Fetches proficient saving throws for a monster as a {@link JsonArray}.
+     *
+     * @param conn      the active SQLite connection
+     * @param monsterId the primary key ID of the monster
+     * @return a {@link JsonArray} of saving throw objects containing {@code ability} and {@code bonus}
+     */
     private static JsonArray fetchSavingThrows(Connection conn, long monsterId) {
         JsonArray saves = new JsonArray();
         String query = "SELECT ability_name, bonus FROM MonsterSavingThrow WHERE monster_id = ?";
@@ -129,6 +158,13 @@ public class DatabaseToJsonExporter {
         return saves;
     }
 
+    /**
+     * Fetches proficient skill bonuses for a monster as a {@link JsonArray}.
+     *
+     * @param conn      the active SQLite connection
+     * @param monsterId the primary key ID of the monster
+     * @return a {@link JsonArray} of skill objects containing {@code skill} and {@code bonus}
+     */
     private static JsonArray fetchSkills(Connection conn, long monsterId) {
         JsonArray skills = new JsonArray();
         String query = "SELECT s.name AS skill_name, ms.bonus FROM MonsterSkill ms JOIN Skill s ON ms.skill_id = s.id WHERE ms.monster_id = ?";
@@ -147,6 +183,14 @@ public class DatabaseToJsonExporter {
         return skills;
     }
 
+    /**
+     * Fetches movement speeds for a monster as a {@link JsonArray}.
+     *
+     * @param conn      the active SQLite connection
+     * @param monsterId the primary key ID of the monster
+     * @return a {@link JsonArray} of single-entry objects mapping movement type to speed in feet
+     * @throws SQLException if a database error occurs
+     */
     private static JsonArray fetchSpeeds(Connection conn, long monsterId) throws SQLException {
         JsonArray speeds = new JsonArray();
         String query = "SELECT st.name AS type, ms.speed_ft FROM MonsterSpeed ms JOIN SpeedType st ON ms.speed_type_id = st.id WHERE ms.monster_id = ?";
@@ -163,6 +207,14 @@ public class DatabaseToJsonExporter {
         return speeds;
     }
 
+    /**
+     * Fetches senses and their ranges in feet for a monster as a {@link JsonArray}.
+     *
+     * @param conn      the active SQLite connection
+     * @param monsterId the primary key ID of the monster
+     * @return a {@link JsonArray} of sense objects containing {@code sense} and {@code rangeFt}
+     * @throws SQLException if a database error occurs
+     */
     private static JsonArray fetchSenses(Connection conn, long monsterId) throws SQLException {
         JsonArray senses = new JsonArray();
         String query = "SELECT st.name AS type, ms.range_ft FROM MonsterSense ms JOIN SenseType st ON ms.sense_type_id = st.id WHERE ms.monster_id = ?";
@@ -180,6 +232,13 @@ public class DatabaseToJsonExporter {
         return senses;
     }
 
+    /**
+     * Fetches damage resistances, immunities, and vulnerabilities for a monster as a {@link JsonArray}.
+     *
+     * @param conn      the active SQLite connection
+     * @param monsterId the primary key ID of the monster
+     * @return a {@link JsonArray} of objects containing {@code modifier} and {@code damageType}
+     */
     private static JsonArray fetchDamageModifiers(Connection conn, long monsterId) {
         JsonArray modifiers = new JsonArray();
         String query = "SELECT mdm.modifier_type, dt.name AS damage_type " +
@@ -201,6 +260,13 @@ public class DatabaseToJsonExporter {
         return modifiers;
     }
 
+    /**
+     * Fetches condition immunities for a monster as a {@link JsonArray} of condition name strings.
+     *
+     * @param conn      the active SQLite connection
+     * @param monsterId the primary key ID of the monster
+     * @return a {@link JsonArray} of condition names
+     */
     private static JsonArray fetchConditionImmunities(Connection conn, long monsterId) {
         JsonArray immunities = new JsonArray();
         String query = "SELECT c.name FROM MonsterConditionImmunity mci " +
@@ -218,6 +284,13 @@ public class DatabaseToJsonExporter {
         return immunities;
     }
 
+    /**
+     * Fetches known languages for a monster as a {@link JsonArray} of language name strings.
+     *
+     * @param conn      the active SQLite connection
+     * @param monsterId the primary key ID of the monster
+     * @return a {@link JsonArray} of language names
+     */
     private static JsonArray fetchLanguages(Connection conn, long monsterId) {
         JsonArray languages = new JsonArray();
         String query = "SELECT l.name FROM MonsterLanguage ml " +
@@ -235,6 +308,14 @@ public class DatabaseToJsonExporter {
         return languages;
     }
 
+    /**
+     * Fetches all ordered abilities, traits, actions, and recharge metadata for a monster as a {@link JsonArray}.
+     *
+     * @param conn      the active SQLite connection
+     * @param monsterId the primary key ID of the monster
+     * @return a {@link JsonArray} of serialized ability objects
+     * @throws SQLException if a database error occurs
+     */
     private static JsonArray fetchAbilities(Connection conn, long monsterId) throws SQLException {
         JsonArray abilities = new JsonArray();
         String query = "SELECT ability_type, name, description, recharge FROM MonsterAbility WHERE monster_id = ? ORDER BY display_order";
@@ -257,6 +338,14 @@ public class DatabaseToJsonExporter {
         return abilities;
     }
 
+    /**
+     * Fetches categorisation tags for a monster as a {@link JsonArray} of tag strings.
+     *
+     * @param conn      the active SQLite connection
+     * @param monsterId the primary key ID of the monster
+     * @return a {@link JsonArray} of tag names
+     * @throws SQLException if a database error occurs
+     */
     private static JsonArray fetchTags(Connection conn, long monsterId) throws SQLException {
         JsonArray tags = new JsonArray();
         String query = "SELECT t.name FROM MonsterTag mt JOIN Tag t ON mt.tag_id = t.id WHERE mt.monster_id = ?";

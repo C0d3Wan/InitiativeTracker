@@ -60,6 +60,8 @@ To supply a custom 256-bit AES Base64 key for file encryption:
 java -Dsave.encryption.key="YOUR_BASE64_AES_KEY" -jar target/initiativetracker-<version>.jar
 ```
 
+##### WARNING: If you change the AES key you wont be able to load saves that have the old key
+
 ### Via Releases
 Go to [Releases](https://github.com/C0d3Wan/InitiativeTracker/releases) and install the latest version for your device.
 
@@ -70,9 +72,7 @@ Go to [Releases](https://github.com/C0d3Wan/InitiativeTracker/releases) and inst
 - **Circular Turn Queue & Active Highlighting** - Cyclically advances combat round-by-round, anchoring the active combatant at index 0 with an emerald green highlight and skipping deceased combatants automatically.
 - **Dynamic Death Saving Throws** - Displays interactive Pass/Fail controls and visual radio pip trackers in the main window whenever the active turn holder is downed. Resolves resurrection at 3 passes and death at 3 fails.
 - **NPC Health & Horde/Swarm Management** - Manage individual NPC health pools with delta (+/-) adjustments. Group swarms into `HORDE` entities that share an initiative slot and dynamically update aggregate health as individual members hit 0 HP.
-- **AES-Encrypted Save & Load** - Encrypts and decrypts combat sessions using AES encryption over JSON data, complete with duplicate name filtering and dedicated "Save As" / "Load File" dialogs.
 - **Light & Dark Theme Toggle** - Switch seamlessly between FlatLaf Light and Dark themes, with state persistence stored automatically in the platform config directory.
-- **Live Mid-Combat Editing** - Update initiative rolls, Dexterity scores, or life statuses (`ALIVE`, `DOWN`, `DEAD`) on the fly.
 - **Batch Removal & Targeting** - Remove individual characters, all registered combatants, all NPCs, or filter removal by enemy sub-types (e.g., removing all "Goblin Archers").
 - **Cross-Platform Storage** - Automatically stores saves and settings in standard OS folders (`%APPDATA%` on Windows, `~/.config` on Linux, and `Application Support` on macOS).
 - **Bestiary** -  

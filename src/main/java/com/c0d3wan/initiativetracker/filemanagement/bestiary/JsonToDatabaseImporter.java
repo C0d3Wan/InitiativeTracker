@@ -14,8 +14,18 @@ import java.nio.charset.StandardCharsets;
 import java.sql.*;
 import java.util.Map;
 
+/**
+ * Standalone database seeding utility that initialises the relational SQLite schema in
+ * {@code bestiary.db} and imports official monster entries from the bundled
+ * {@code /bestiary_export.json} classpath resource while preserving user homebrew records.
+ */
 public class JsonToDatabaseImporter {
 
+    /**
+     * Resolves the JDBC SQLite URL for {@code bestiary.db} in the application configuration directory.
+     *
+     * @return the SQLite JDBC URL string
+     */
     private static String getDatabaseUrl() {
         File dbFile = new File(FileManager.getDirectory(), "bestiary.db");
         return "jdbc:sqlite:" + dbFile.getAbsolutePath();
@@ -23,6 +33,12 @@ public class JsonToDatabaseImporter {
 
     private static final String JSON_RESOURCE_PATH = "/bestiary_export.json";
 
+    /**
+     * Entry point that initialises database tables, executes a transactional import of
+     * {@code /bestiary_export.json}, and runs post-import validation.
+     *
+     * @param args command-line arguments (unused)
+     */
     public static void main(String[] args) {
         System.out.println("Starting JSON import into SQLite config database...");
         String dbUrl = getDatabaseUrl();
@@ -69,6 +85,13 @@ public class JsonToDatabaseImporter {
         }
     }
 
+    /**
+     * Creates all lookup, entity, and junction tables required by the normalised bestiary schema
+     * if they do not already exist.
+     *
+     * @param conn the active SQLite connection
+     * @throws SQLException if a DDL execution error occurs
+     */
     private static void initializeDatabaseTables(Connection conn) throws SQLException {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("CREATE TABLE IF NOT EXISTS MonsterGroup (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE);");
@@ -166,6 +189,15 @@ public class JsonToDatabaseImporter {
         }
     }
 
+    /**
+     * Upserts a single monster JSON object and its associated relational records (stats,
+     * saving throws, skills, speeds, senses, modifiers, immunities, languages, tags, and abilities).
+     * Existing user homebrew entries ({@code is_official = 0}) are skipped without overwriting.
+     *
+     * @param conn the active SQLite connection
+     * @param m    the serialized monster {@link JsonObject}
+     * @throws SQLException if a database error occurs during insertion or update
+     */
     private static void importMonster(Connection conn, JsonObject m) throws SQLException {
         String name = m.get("name").getAsString();
         boolean isOfficial = !m.has("isOfficial") || m.get("isOfficial").getAsBoolean();
@@ -507,10 +539,25 @@ public class JsonToDatabaseImporter {
         }
     }
 
+    /**
+     * Logs completion of post-import database validation.
+     *
+     * @param conn the active SQLite connection
+     */
     private static void runValidation(Connection conn) {
         System.out.println("Database validation complete.");
     }
 
+    /**
+     * Looks up a lookup table row by {@code name}, inserting a new row if none exists,
+     * and returns its generated or existing primary key ID.
+     *
+     * @param conn      the active SQLite connection
+     * @param tableName the target lookup table name
+     * @param nameValue the unique string value to resolve
+     * @return the primary key ID, or {@code null} if {@code nameValue} is null or blank
+     * @throws SQLException if a database error occurs
+     */
     private static Long ensureAndResolveId(Connection conn, String tableName, String nameValue) throws SQLException {
         if (nameValue == null || nameValue.isBlank()) return null;
 
@@ -540,6 +587,14 @@ public class JsonToDatabaseImporter {
         return null;
     }
 
+    /**
+     * Retrieves the primary key ID of a monster by its unique name.
+     *
+     * @param conn the active SQLite connection
+     * @param name the unique monster name
+     * @return the primary key ID
+     * @throws SQLException if no matching monster is found or a database error occurs
+     */
     private static long getMonsterIdByName(Connection conn, String name) throws SQLException {
         String query = "SELECT id FROM Monster WHERE name = ?";
         try (PreparedStatement pstmt = conn.prepareStatement(query)) {
