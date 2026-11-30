@@ -81,6 +81,7 @@ Go to [Releases](https://github.com/C0d3Wan/InitiativeTracker/releases) and inst
 
 ## Usage Guide
 
+Put images and guide here
 
 ## Project Structure
 
