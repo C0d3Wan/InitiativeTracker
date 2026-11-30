@@ -81,58 +81,6 @@ Go to [Releases](https://github.com/C0d3Wan/InitiativeTracker/releases) and inst
 
 ## Usage Guide
 
-### 1. Main Interface & Theming
-#### 1.1. Main Window (Initial Empty State)
-![EmptyMainMenu.png](Images/EmptyMainMenu.png)
-
-#### 1.2. Active Combat & Turn Order Highlighting
-![MainMenuActiveTurn.png](Images/MainMenuActiveTurn.png)
-
-#### 1.3. Theme Showcase
-![ThemeComparison.png](Images/ThemeComparison.png)
-
----
-
-### 2. Adding Combatants
-#### 2.1. Adding a Player Character
-![AddPlayerCharacter.png](Images/AddPlayerCharacter.png)
-
-#### 2.2. Adding an Enemy or NPC (Hit Point Configuration)
-![AddNPC.png](Images/AddNPC.png)
-
-#### 2.3. Configuring a Swarm or Horde Entity
-![AddHorde.png](Images/AddHorde.png)
-
----
-
-### 3. Active Death Saving Throw Controls
-![DeathSavesActive.png](Images/DeathSavesActive.png)
-
----
-
-### 4. Mid-Combat Adjustments
-#### 4.1. Editing Stats Mid-Combat (Initiative, Dexterity, Status)
-![EditCharacterStats.png](Images/EditCharacterStats.png)
-
-#### 4.2. Applying NPC Damage & Healing (+ / -)
-![EditNPCHealth.png](Images/EditNPCHealth.png)
-
-#### 4.3.1. Targeted Removal (Single)
-![RemoveCharacterOptionsSingle.png](Images/RemoveCharacterOptionsSingle.png)
-
-#### 4.3.2. Targeted Removal (Group)
-![RemoveChracterOptionsGroup.png](Images/RemoveChracterOptionsGroup.png)
-
----
-
-### 5. File Persistence & Encounter Storage
-#### 5.1. Saving Encounters with Custom Filenames
-![SaveAsDialogue.png](Images/SaveAsDialogue.png)
-
-#### 5.2. Browsing & Loading Encounters from Storage
-![LoadFileDialogue.png](Images/LoadFileDialogue.png)
-
----
 
 ## Project Structure
 
