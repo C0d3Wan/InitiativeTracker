@@ -140,31 +140,54 @@ Go to [Releases](https://github.com/C0d3Wan/InitiativeTracker/releases) and inst
 src/main/java/com/c0d3wan/initiativetracker/
 ├── characters/
 │   ├── data/
-│   │   ├── CharacterType.java          # Enum for alignment categories (PLAYER, ENEMY, ALLY, HORDE, UNKNOWN)
-│   │   ├── DeathStatus.java            # Enum for health states (ALIVE, DOWN, DEAD, UNKNOWN)
-│   │   └── CharacterData.java          # Immutable record snapshot of combatant state
-│   ├── Character.java              # Base combatant model with composite initiative math and death saves
-│   ├── CharacterManager.java       # Roster collection, stream sorting, and circular turn rotation
-│   ├── Horde.java                  # Composite group NPC entity with aggregated health scaling
-│   └── NonePlayerCharacter.java    # NPC subclass adding HP tracking, enemy subtypes, and auto-death triggers
+│   │   ├── CharacterData.java              # Immutable record snapshot of combatant state
+│   │   ├── CharacterType.java              # Enum for alignment categories (PLAYER, ENEMY, ALLY, HORDE, UNKNOWN)
+│   │   └── DeathStatus.java                # Enum for health states (ALIVE, DOWN, DEAD, UNKNOWN)
+│   ├── Character.java                  # Base combatant model with composite initiative math and death saves
+│   ├── CharacterManager.java           # Roster collection, stream sorting, and circular turn rotation
+│   ├── Horde.java                      # Composite group NPC entity with aggregated health scaling
+│   └── NonePlayerCharacter.java        # NPC subclass adding HP tracking, enemy subtypes, and auto-death triggers
 ├── filemanagement/
-│   ├── data/
-│   │   ├── CombatSessionDTO.java       # Data transfer objects for serialized combat sessions, records, and NPCs
-│   │   └── ConfigDTO.java              # Data transfer object for persistent UI configuration options
-│   ├── ConfigManager.java          # Serializes and restores UI theme preferences
-│   ├── FileManager.java            # Cross-platform directory routing (Windows, Linux, macOS)
-│   └── SaveLoadManager.java        # AES encryption, decryption, and JSON serialization for encounters
-├── swingui/
-│   ├── AddCharacterMenu.java       # Modal dialog for creating combatants with duplicate name & regex validation
-│   ├── CharacterCellRenderer.java  # Custom JList renderer for active turn highlighting and death save pips
-│   ├── EditCharacterMenu.java      # Modal dialog for updating initiative, dexterity, and status
-│   ├── EditNPCHealth.java          # Modal dialog for bounded damage/healing (-/+) adjustments
-│   ├── LoadFileMenu.java           # Modal dialog for browsing and loading saved encounters
-│   ├── MainMenu.java               # Primary JFrame window hosting toolbars, buttons, and initiative list
-│   ├── RemoveCharacterMenu.java    # Modal dialog for removing characters, NPCs, or specific enemy types
-│   ├── SaveAsMenu.java             # Modal dialog for naming and saving new encounter files
-│   └── UIManager.java              # Controller synchronizing Swing UI events with the backend manager
-└── Main.java                       # Application entry point loading configuration and launching GUI on the EDT
+│   ├── bestiary/
+│   │   ├── data/
+│   │   │   ├── BestiaryDTO.java            # Data transfer object for bestiary monster entries
+│   │   │   └── HPMode.java                 # Enum for hit point calculation modes
+│   │   ├── BestiaryDatabase.java           # Manages stored bestiary entries
+│   │   ├── BestiaryTrackerIntegration.java # Bridges bestiary monsters into active combat tracking
+│   │   ├── DatabaseToJsonExporter.java     # Exports bestiary database contents to JSON
+│   │   └── JsonToDatabaseImporter.java     # Imports monster entries from JSON into the bestiary database
+│   ├── saveload/
+│   │   ├── data/
+│   │   │   ├── CombatSessionDTO.java       # Data transfer objects for serialized combat sessions, records, and NPCs
+│   │   │   └── ConfigDTO.java              # Data transfer object for persistent UI configuration options
+│   │   ├── ConfigManager.java              # Serializes and restores UI theme preferences
+│   │   └── SaveLoadManager.java            # AES encryption, decryption, and JSON serialization for encounters
+│   └── FileManager.java                # Cross-platform directory routing (Windows, Linux, macOS)
+├── ui/
+│   ├── components/
+│   │   ├── CharacterDetailsPanel.java      # Panel displaying selected combatant details
+│   │   ├── CharacterOptionsPanel.java      # Panel housing character action controls
+│   │   ├── DeathSavesPanel.java            # Interactive death saving throw controls and pip indicators
+│   │   ├── InitiativeListPanel.java        # Panel displaying the ordered initiative queue
+│   │   └── MainMenuBar.java                # Application menu bar for file, theme, and tool actions
+│   ├── dialogs/
+│   │   ├── adders/
+│   │   │   └── AddCharacterDialog.java     # Modal dialog for creating combatants
+│   │   ├── bestiary/
+│   │   │   ├── AddHomebrewMonsterDialog.java # Modal dialog for creating custom homebrew monsters
+│   │   │   └── BestiaryDialog.java         # Modal dialog for browsing and adding bestiary entries
+│   │   ├── editers/
+│   │   │   ├── EditNPCDialog.java          # Modal dialog for adjusting NPC health and stats
+│   │   │   └── EditPlayerDialog.java       # Modal dialog for updating player initiative, dexterity, and status
+│   │   └── RemoveCharacterDialog.java      # Modal dialog for removing characters, NPCs, or specific enemy types
+│   ├── renderers/
+│   │   └── CharacterCellRenderer.java      # Custom list renderer for active turn highlighting and death save pips
+│   ├── util/
+│   │   └── UIUtils.java                    # UI helper utilities
+│   ├── MainWindow.java                     # Primary application window hosting panels, menus, and initiative view
+│   └── UIController.java                   # Controller synchronizing UI events with the backend manager
+├── Dice.java                               # Dice rolling utility
+└── Main.java                               # Application entry point loading configuration and launching GUI
 ```
 
 ---
