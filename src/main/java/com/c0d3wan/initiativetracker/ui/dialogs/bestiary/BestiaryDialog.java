@@ -64,8 +64,20 @@ public class BestiaryDialog extends JDialog {
     private List<BestiaryDTO.Monster> allMonsters;
     private String selectedMonsterName = null;
 
+    /**
+     * Immutable representation of a monster ability row loaded from the database.
+     *
+     * @param category    the ability category (e.g., {@code "Trait"}, {@code "Action"}, {@code "Bonus Action"})
+     * @param name        the ability name
+     * @param description the rules text description
+     * @param recharge    optional recharge condition (e.g., {@code "5-6"}), or {@code null}
+     */
     private record DbAbility(String category, String name, String description, String recharge) {}
 
+    /**
+     * Container holding extended relational monster stat block metadata queried directly
+     * from {@code bestiary.db} for detailed stat block rendering.
+     */
     private static class ExtendedDbDetails {
         int passivePerception = 10;
         int proficiencyBonus = 2;
@@ -82,6 +94,12 @@ public class BestiaryDialog extends JDialog {
         List<DbAbility> abilities = new ArrayList<>();
     }
 
+    /**
+     * Constructs a new {@code BestiaryDialog} bound to the given parent frame and combat manager.
+     *
+     * @param parent           the parent frame window
+     * @param characterManager the active {@link CharacterManager} to add selected monsters into
+     */
     public BestiaryDialog(Frame parent, CharacterManager characterManager) {
         super(parent, "Bestiary Database", true);
         this.characterManager = characterManager;
@@ -159,6 +177,10 @@ public class BestiaryDialog extends JDialog {
         addToTrackerButton.addActionListener(e -> addCurrentMonsterToTracker());
     }
 
+    /**
+     * Initialises and lays out the split-pane tree browser, stat block preview panel,
+     * and tracker insertion controls using {@link MigLayout}.
+     */
     private void setupMenu() {
         pane.setLayout(new MigLayout("insets 6, fill", "[320px::320px, fill][grow, fill]", "[][grow]"));
         setContentPane(pane);
@@ -281,11 +303,18 @@ public class BestiaryDialog extends JDialog {
         pack();
     }
 
+    /**
+     * Loads all monster records from {@link BestiaryDatabase} and refreshes the tree view.
+     */
     private void loadMonsters() {
         allMonsters = BestiaryDatabase.loadAllMonsters();
         filterMonsters();
     }
 
+    /**
+     * Filters the cached monster list by name, group, type, or tag against the search box
+     * and rebuilds the hierarchical {@link JTree} structure.
+     */
     private void filterMonsters() {
         String filter = searchField.getText().trim().toLowerCase();
         rootNode.removeAllChildren();
@@ -391,9 +420,12 @@ public class BestiaryDialog extends JDialog {
     }
 
     /**
-     * Queries the new SQLite tables in bestiary.db for extended monster details
-     * (savingThrows, skills, damageModifiers, conditionImmunities, languages,
+     * Queries the SQLite tables in {@code bestiary.db} for extended monster details
+     * (saving throws, skills, damage modifiers, condition immunities, languages,
      * senses, speeds, and abilities including Bonus Actions and recharge tags).
+     *
+     * @param monsterName the exact name of the monster to query
+     * @return an {@link ExtendedDbDetails} instance populated with available database attributes
      */
     private ExtendedDbDetails loadExtendedDetailsFromDb(String monsterName) {
         ExtendedDbDetails details = new ExtendedDbDetails();
@@ -510,6 +542,12 @@ public class BestiaryDialog extends JDialog {
         return details;
     }
 
+    /**
+     * Populates the right-hand stat block preview pane with full attributes,
+     * ability scores, defences, and categorised features for the selected monster.
+     *
+     * @param selectedName the name of the selected monster
+     */
     private void displaySelectedMonsterDetails(String selectedName) {
         successLabel.setVisible(false);
         BestiaryDatabase.findMonsterByName(selectedName).ifPresent(m -> {
@@ -684,6 +722,15 @@ public class BestiaryDialog extends JDialog {
         });
     }
 
+    /**
+     * Appends a formatted section of abilities matching a specific category filter
+     * (including formatted recharge annotations when present) to the target buffer.
+     *
+     * @param sb             the output {@link StringBuilder}
+     * @param header         the uppercase section heading
+     * @param allAbilities   the full list of loaded database abilities
+     * @param categoryFilter the category string to match against
+     */
     private void appendCategorySection(StringBuilder sb, String header, List<DbAbility> allAbilities, String categoryFilter) {
         List<DbAbility> matching = allAbilities.stream()
                 .filter(a -> categoryFilter.equalsIgnoreCase(a.category()))
@@ -705,6 +752,9 @@ public class BestiaryDialog extends JDialog {
         }
     }
 
+    /**
+     * Resets all stat block display labels and text areas to their default empty state.
+     */
     private void clearMonsterDetails() {
         nameLabel.setText("Select a monster");
         typeSizeAlignmentLabel.setText("");
@@ -719,6 +769,10 @@ public class BestiaryDialog extends JDialog {
         addToTrackerButton.setEnabled(false);
     }
 
+    /**
+     * Reads the selected HP mode, initiative mode, custom name, and spawn count from the UI
+     * controls and inserts the selected monster(s) into the active {@link CharacterManager}.
+     */
     private void addCurrentMonsterToTracker() {
         if (selectedMonsterName == null || selectedMonsterName.isBlank()) return;
 
