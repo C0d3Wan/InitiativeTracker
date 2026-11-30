@@ -162,8 +162,8 @@ public class BestiaryDialog extends JDialog {
     private void setupMenu() {
         pane.setLayout(new MigLayout("insets 6, fill", "[320px::320px, fill][grow, fill]", "[][grow]"));
         setContentPane(pane);
-        setMinimumSize(new Dimension(1080, 800));
-        setSize(1080, 800);
+        setMinimumSize(new Dimension(1300, 800));
+        setSize(1300, 800);
 
         JPanel leftPanel = new JPanel(new MigLayout("insets 0, fill", "[grow]", "[][grow][][]"));
         leftPanel.setOpaque(false);
