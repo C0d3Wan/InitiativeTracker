@@ -15,7 +15,7 @@ public class CharacterOptionsPanel extends JPanel{
     public CharacterOptionsPanel() {
         addCharacterButton = new JButton("Add Character");
         editCharacterButton = new JButton("Edit Character");
-        editNPCHealthButton = new JButton("Edit NPC Health");
+        editNPCHealthButton = new JButton("Edit NPC");
         removeCharacterButton = new JButton("Remove Character");
         addBeastButton = new JButton("Open Bestiary");
 

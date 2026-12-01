@@ -288,9 +288,9 @@ public class BestiaryDialog extends JDialog {
         trackerControlPanel.add(new JLabel("Init Mode:"), "cell 0 2");
         trackerControlPanel.add(initModePanel, "cell 1 2, span 3");
 
-        JPanel actionPanel = new JPanel(new MigLayout("insets 0, gap 10 0", "[][grow]", "[]"));
+        JPanel actionPanel = new JPanel(new MigLayout("insets 0, gap 10 0", "[grow][]", "[]"));
         actionPanel.setOpaque(false);
-        actionPanel.add(addToTrackerButton);
+        actionPanel.add(addToTrackerButton, "growx, pushx");
         actionPanel.add(successLabel);
 
         trackerControlPanel.add(actionPanel, "cell 4 2, align right");

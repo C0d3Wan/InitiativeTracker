@@ -34,7 +34,7 @@ public class EditNPCDialog extends JDialog {
      * @param characterMap  Lookup map containing all registered characters keyed by name.
      */
     public EditNPCDialog(Frame parent, Map<String, NonePlayerCharacter> characterMap) {
-        super(parent, "Edit NPC Health", true);
+        super(parent, "Edit NPC", true);
         npcMap = new HashMap<>(characterMap);
         setupMenu();
 
